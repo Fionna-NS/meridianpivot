@@ -39,7 +39,7 @@ export function getAttendee(id) {
   return attendees.get(id);
 }
 
-/ Called BEFORE we dial the printer. Claims the lock, or tells us why we
+// Called BEFORE we dial the printer. Claims the lock, or tells us why we
 // can't proceed. This is a synchronous function with no `await` inside it,
 // so — same reasoning as the async version — two near-simultaneous calls
 // can't both pass the checks before one of them claims the lock.
@@ -61,7 +61,7 @@ export function tryStartPrint(attendeeId) {
   return { ok: true, attendee };
 }
 
-/ Called AFTER the synchronous printer call resolves, success or failure.
+// Called AFTER the synchronous printer call resolves, success or failure.
 // Always releases the lock — this has to run on both paths, or a single
 // failed print would permanently wedge that attendee.
 export function finishPrint(attendeeId, success) {
