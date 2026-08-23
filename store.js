@@ -15,3 +15,26 @@
 // to protect them — so without this lock, two scans arriving milliseconds
 // apart could both pass the "are they PENDING?" check before either one
 // finishes.
+
+const attendees = new Map();
+const inProgress = new Set(); // attendeeIds currently mid-print
+
+export const STATUS = {
+  PENDING: 'PENDING',
+  CHECKED_IN: 'CHECKED_IN',
+  FAILED: 'FAILED',
+};
+
+export function seedAttendees(list) {
+  for (const { id, name } of list) {
+    attendees.set(id, { id, name, status: STATUS.PENDING });
+  }
+}
+
+export function listAttendees() {
+  return [...attendees.values()];
+}
+
+export function getAttendee(id) {
+  return attendees.get(id);
+}
