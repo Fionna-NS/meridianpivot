@@ -38,3 +38,25 @@ export function listAttendees() {
 export function getAttendee(id) {
   return attendees.get(id);
 }
+
+/ Called BEFORE we dial the printer. Claims the lock, or tells us why we
+// can't proceed. This is a synchronous function with no `await` inside it,
+// so — same reasoning as the async version — two near-simultaneous calls
+// can't both pass the checks before one of them claims the lock.
+export function tryStartPrint(attendeeId) {
+  const attendee = attendees.get(attendeeId);
+  if (!attendee) {
+    return { ok: false, reason: 'NOT_FOUND' };
+  }
+
+  if (attendee.status === STATUS.CHECKED_IN) {
+    return { ok: false, reason: 'ALREADY_CHECKED_IN', attendee };
+  }
+
+  if (inProgress.has(attendeeId)) {
+    return { ok: false, reason: 'PRINT_IN_PROGRESS', attendee };
+  }
+
+  inProgress.add(attendeeId);
+  return { ok: true, attendee };
+}
