@@ -1,0 +1,17 @@
+// store.js (synchronous version)
+//
+// Compare this to the async version's store.js — that one needed a
+// PRINT_QUEUED state and two separate idempotency guards to handle
+// webhooks arriving late, twice, or out of order. This one doesn't need
+// any of that, because there's no queue and no webhook: a scan either
+// succeeds or fails within the lifetime of a single HTTP request.
+//
+// What it DOES need, that the async version didn't: an explicit
+// "currently printing" lock (`inProgress`). In the async version, the
+// PRINT_QUEUED status itself was enough to block a duplicate scan, because
+// that status gets set the instant a print request is created, before any
+// waiting happens. Here, the attendee stays PENDING for the entire
+// duration of the (blocking) printer call — there's no intermediate state
+// to protect them — so without this lock, two scans arriving milliseconds
+// apart could both pass the "are they PENDING?" check before either one
+// finishes.
