@@ -60,3 +60,13 @@ export function tryStartPrint(attendeeId) {
   inProgress.add(attendeeId);
   return { ok: true, attendee };
 }
+
+/ Called AFTER the synchronous printer call resolves, success or failure.
+// Always releases the lock — this has to run on both paths, or a single
+// failed print would permanently wedge that attendee.
+export function finishPrint(attendeeId, success) {
+  inProgress.delete(attendeeId);
+  const attendee = attendees.get(attendeeId);
+  attendee.status = success ? STATUS.CHECKED_IN : STATUS.FAILED;
+  return attendee;
+}
