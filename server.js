@@ -44,3 +44,20 @@ const port = process.env.PORT || 3000;
 app.listen(port, () => {
   console.log(`Server listening on port ${port}`);
 });
+
+if (!start.ok && start.reason === 'NOT_FOUND') {
+    return res.status(404).json({ error: 'No such attendee' });
+  }
+
+  if (!start.ok && start.reason === 'ALREADY_CHECKED_IN') {
+    return res.json({ duplicate: true, attendee: start.attendee });
+  }
+
+  if (!start.ok && start.reason === 'PRINT_IN_PROGRESS') {
+    // A second scan arrived while the first is still mid-print. This is
+    // the case that has no equivalent in the async version's status
+    // check — there, PRINT_QUEUED already meant "don't print again."
+    // Here we need this separate lock check because the attendee is
+    // still technically PENDING at this exact moment.
+    return res.status(409).json({ duplicate: true, attendee: start.attendee, reason: 'PRINT_IN_PROGRESS' });
+  }
